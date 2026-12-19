@@ -1139,3 +1139,40 @@
 
     initialize();
 }());
+
+
+(function () {
+        'use strict';
+
+        const password = document.getElementById('password');
+        const passwordToggle = document.getElementById('password-toggle');
+        const sidebarLogout = document.getElementById('sidebar-logout-button');
+        const logoutButton = document.getElementById('logout-button');
+        const sidebarUser = document.querySelector('.sidebar-user');
+        const topbarUserName = document.getElementById('topbar-user-name');
+        const topbarUserRole = document.getElementById('topbar-user-role');
+
+        passwordToggle.addEventListener('click', () => {
+                    const visible = password.type === 'password';
+                    password.type = visible ? 'text' : 'password';
+                    passwordToggle.setAttribute('aria-pressed', String(visible));
+                    passwordToggle.setAttribute('aria-label', visible ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน');
+                    passwordToggle.querySelector('i').className = `bx ${visible ? 'bx-hide' : 'bx-show'}`;
+        });
+
+        sidebarLogout.addEventListener('click', () => logoutButton.click());
+
+        const syncTopbarUser = () => {
+                    const name = document.getElementById('user-name').textContent;
+                    const role = document.getElementById('user-role').textContent.toLowerCase();
+                    topbarUserName.textContent = name;
+                    topbarUserRole.textContent = role === 'admin' ? 'ผู้ดูแลระบบ' : 'ผู้ใช้งาน';
+        };
+
+        new MutationObserver(syncTopbarUser).observe(sidebarUser, {
+                    childList: true,
+                    characterData: true,
+                    subtree: true
+        });
+        syncTopbarUser();
+}());
