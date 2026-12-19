@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="th">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#102a56">
+    <title>เข้าสู่ระบบ | Inventory Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <script src="assets/js/config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="assets/js/app.js" defer></script>
+</head>
+<body>
+    <div id="auth-view" class="auth-shell">
+        <section class="auth-card" aria-labelledby="auth-title">
+            <div class="brand-mark" aria-hidden="true">WT</div>
+            <p class="eyebrow">INVENTORY MANAGEMENT</p>
+            <h1 id="auth-title">ระบบจัดการสินค้าคงคลัง</h1>
+            <p class="auth-intro">เข้าสู่ระบบด้วยอีเมลที่ผูกกับบัญชีของคุณ</p>
+            <div id="auth-message" class="message" role="status" aria-live="polite" hidden></div>
+
+            <form id="login-form" class="form-stack">
+                <label for="email">อีเมล</label>
+                <input id="email" name="email" type="email" autocomplete="username" required>
+                <label for="password">รหัสผ่าน</label>
+                <input id="password" name="password" type="password" autocomplete="current-password" required>
+                <button id="login-button" class="button button-primary" type="submit" disabled>เข้าสู่ระบบ</button>
+                <button id="reset-button" class="button button-link" type="button" disabled>ลืมรหัสผ่าน?</button>
+            </form>
+
+            <form id="recovery-form" class="form-stack" hidden>
+                <label for="new-password">รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label>
+                <input id="new-password" type="password" autocomplete="new-password" minlength="8" required>
+                <button class="button button-primary" type="submit">บันทึกรหัสผ่านใหม่</button>
+            </form>
+            <p class="auth-footnote">เข้าสู่ระบบสำหรับบุคลากรที่ได้รับสิทธิ์จากผู้ดูแลระบบ</p>
+        </section>
+    </div>
+
+    <div id="app-view" class="app-shell" hidden>
+        <div id="mobile-backdrop" class="mobile-backdrop"></div>
+        <aside id="sidebar" class="sidebar">
+            <a class="brand" href="#dashboard" aria-label="Inventory Dashboard">
+                <span class="brand-mark">WT</span>
+                <span class="brand-copy"><strong>Inventory</strong><small>Management System</small></span>
+            </a>
+            <p class="nav-caption">เมนูหลัก</p>
+            <nav id="main-nav" class="main-nav" aria-label="เมนูหลัก">
+                <button type="button" data-page="dashboard"><i class="bx bx-grid-alt"></i><span>ภาพรวมคลังสินค้า</span></button>
+                <button type="button" data-page="products"><i class="bx bx-package"></i><span>สินค้า</span></button>
+                <button type="button" data-page="categories"><i class="bx bx-category"></i><span>หมวดหมู่สินค้า</span></button>
+                <button type="button" data-page="movements"><i class="bx bx-transfer"></i><span>การเคลื่อนไหว Stock</span></button>
+                <button type="button" data-page="restocks"><i class="bx bx-cart-add"></i><span>คำขอสั่งของเข้า</span></button>
+                <button type="button" data-page="trash" data-admin-only hidden><i class="bx bx-trash"></i><span>ถังขยะ</span></button>
+                <button type="button" data-page="users" data-admin-only hidden><i class="bx bx-group"></i><span>ผู้ใช้งาน</span></button>
+            </nav>
+            <div class="sidebar-user">
+                <span id="user-initial" class="user-avatar">U</span>
+                <span class="user-copy"><strong id="user-name">ผู้ใช้งาน</strong><small id="user-role">User</small></span>
+            </div>
+        </aside>
+
+        <div class="main-column">
+            <header class="topbar">
+                <button id="menu-button" class="icon-button mobile-menu" type="button" aria-label="เปิดเมนู"><i class="bx bx-menu"></i></button>
+                <div class="topbar-title"><span>INVENTORY MANAGEMENT</span><strong id="page-title">ภาพรวมคลังสินค้า</strong></div>
+                <div class="topbar-actions">
+                    <button id="logout-button" class="button button-outline" type="button"><i class="bx bx-log-out"></i> ออกจากระบบ</button>
+                </div>
+            </header>
+            <main class="content">
+                <div id="app-message" class="message" role="status" aria-live="polite" hidden></div>
+                <div id="page-content"></div>
+            </main>
+        </div>
+    </div>
+
+    <dialog id="action-dialog" class="action-dialog">
+        <form id="action-form" class="dialog-form">
+            <div class="dialog-heading">
+                <div>
+                    <p class="eyebrow">INVENTORY MANAGEMENT</p>
+                    <h2 id="dialog-title"></h2>
+                </div>
+                <button id="dialog-close" class="icon-button" type="button" aria-label="ปิด">×</button>
+            </div>
+            <div id="dialog-fields" class="dialog-fields"></div>
+            <div id="dialog-error" class="message" role="alert" hidden></div>
+            <div class="dialog-actions">
+                <button id="dialog-cancel" class="button button-outline" type="button">ยกเลิก</button>
+                <button id="dialog-submit" class="button button-primary" type="submit">บันทึก</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>
