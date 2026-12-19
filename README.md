@@ -36,15 +36,18 @@ Copy-Item 'assets\js\config.example.js' 'assets\js\config.js'
 ไฟล์ Excel มีข้อมูลแค็ตตาล็อก แต่ไม่มีจำนวนคงเหลือ หน่วยนับ หรือระดับ Stock ขั้นต่ำ จึงนำเข้าสินค้าด้วยจำนวนและขั้นต่ำเป็น 0 เพื่อทดสอบเท่านั้น ยอดเหล่านี้ไม่ใช่ยอดจริง และรูปที่ฝังใน Excel ยังไม่ได้นำเข้า
 
 - เปิด Email Auth และยืนยันอีเมล; ปิดการสมัครสาธารณะ ให้ Admin เป็นผู้เชิญผู้ใช้
-- Site URL ปัจจุบันตั้งเป็น `http://127.0.0.1:5500` สำหรับทดสอบในเครื่อง และอนุญาต redirect `http://127.0.0.1:5500/**` กับ `http://localhost:5500/**`
-- ก่อน Deploy GitHub Pages ให้เปลี่ยน Site URL และเพิ่ม URL ของ GitHub Pages ในรายการ Redirect URLs
+- Site URL ปัจจุบันคือ `https://winter-tech-inventory.github.io/inventory-system/` และอนุญาต redirect `https://winter-tech-inventory.github.io/inventory-system/**`
+- Redirect สำหรับทดสอบในเครื่องยังคงอนุญาต `http://127.0.0.1:5500/**` และ `http://localhost:5500/**`
+- หากย้าย repository หรือเปลี่ยนโดเมน ให้ปรับ Site URL และ Redirect URLs ใน Supabase Auth ให้ตรงกับ URL ใหม่
 - `assets/js/config.js` เป็นไฟล์เฉพาะเครื่องและถูก `.gitignore`; ใส่ได้เฉพาะ Project URL กับ publishable/anon key ห้ามใส่ secret หรือ service-role key
 
 ## GitHub Pages
 
+เว็บไซต์ที่เผยแพร่ปัจจุบัน: `https://winter-tech-inventory.github.io/inventory-system/` (repository: `winter-tech-inventory/inventory-system`)
+
 Workflow ใน `.github/workflows/pages.yml` สร้าง `assets/js/config.js` ชั่วคราวใน GitHub Actions จาก Repository Variables ชื่อ `SUPABASE_URL` และ `SUPABASE_PUBLISHABLE_KEY` แล้ว Deploy ไฟล์ static โดยไม่ส่งไฟล์ config ในเครื่องขึ้น repository ค่า publishable key ใช้ในเว็บได้ แต่ห้ามตั้ง `service_role` หรือ `sb_secret_...` เป็นตัวแปรสำหรับ frontend
 
-ก่อนเปิดใช้งาน ให้กำหนด Repository Variables ทั้งสองค่า, ตั้งค่า GitHub Pages ให้ใช้ GitHub Actions, และเพิ่ม URL จริงของเว็บไซต์ใน Supabase Auth URL Configuration แล้วทดสอบหน้าเว็บและการกู้คืนรหัสผ่านอีกครั้ง
+Workflow ใช้ Repository Variables ทั้งสองค่า และตั้งค่า GitHub Pages ให้ Deploy ด้วย GitHub Actions แล้ว หลัง Deploy ให้ทดสอบหน้าเว็บ, Login และการกู้คืนรหัสผ่านอีกครั้ง
 
 1. สำหรับโปรเจกต์ทดสอบใหม่ ให้ตรวจ schema และรัน migrations ตามลำดับ `000_inventory_schema.sql`, `001_auth_and_read_only_rls.sql`, `002_inventory_transactions.sql` หากฐานข้อมูลมี schema อยู่แล้ว ห้ามรัน migration 000 โดยไม่ตรวจสอบก่อน
 2. ผูกบัญชี Auth กับ `public.users` ผ่าน `public.inventory_auth_links` โดยใช้ Auth UUID; อย่าเก็บรหัสผ่านเดิมในตาราง mapping
